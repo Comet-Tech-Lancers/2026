@@ -18,13 +18,19 @@ public class MecanumTeleOp extends LinearOpMode {
         DcMotor frontRightMotor = hardwareMap.dcMotor.get("frontRight");
         DcMotor backRightMotor = hardwareMap.dcMotor.get("backRight");
         DcMotor intake = hardwareMap.dcMotor.get("intake");
-
+        DcMotor launcher1 = hardwareMap.dcMotor.get("launcher1");
+        DcMotor launcher2 = hardwareMap.dcMotor.get("launcher2");
+        DcMotor feed = hardwareMap.dcMotor.get("feed");
+        
         //Motor Direction !Important!
         backRightMotor.setDirection(DcMotorSimple.Direction.FORWARD);
         frontRightMotor.setDirection(DcMotorSimple.Direction.REVERSE);
         backLeftMotor.setDirection(DcMotorSimple.Direction.FORWARD);
         frontLeftMotor.setDirection(DcMotorSimple.Direction.REVERSE);
         intake.setDirection(DcMotorSimple.Direction.FORWARD);
+        launcher1.setDirection(DcMotorSimple.Direction.FORWARD);
+        launcher2.setDirection(DcMotorSimple.Direction.REVERSE);
+        feed.setDirection(DcMotorSimple.Direction.FORWARD);
 
         //Zero pwr behaviour, you probably want to set it to brake
         frontRightMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -32,24 +38,32 @@ public class MecanumTeleOp extends LinearOpMode {
         frontLeftMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         backLeftMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        launcher1.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);        intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        launcher2.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        feed.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);        
 
         //var creation (we dont want em in the loop)
         boolean buttonPressLastLoopIntake = false;
         boolean toggleStateIntake = false;
         boolean currentButtonStateIntake;
         String displayStateIntake;
-        //boolean buttonPressLastLoopFW = false;
-        //boolean toggleStateFW = false;
-        //boolean currentButtonStateFW;
-        //String displayStateFW;
-        //double fwPreset = ?;
-        //double tempPreset = fwPreset;
-        //boolean b;
-        //boolean lwrIntake;
-        //boolean x;
-        //double shooterPwr;
+        boolean buttonPressLastLoopFW = false;
+        boolean toggleStateFW = false;
+        boolean currentButtonStateFW;
+        String displayStateFW;
+        boolean buttonPressLastLoopFeed = false;
+        boolean toggleStateFeed = false;
+        boolean currentButtonStateFeed;
+        String displayStateFeed;
+        double fwPreset = 20;
+        double tempPreset = fwPreset;
+        boolean b;
+        boolean lwrIntake;
+        boolean x;
+        double shooterPwr;
         boolean up;
         boolean down;
+        boolean rightBumper;
 
         //Loop; you probably don't want to remove it (unless you wanna start from scratch)
         waitForStart();
@@ -87,7 +101,8 @@ public class MecanumTeleOp extends LinearOpMode {
             buttonPressLastLoopIntake = currentButtonStateIntake;
 
             //Flywheel math 
-            /* currentButtonStateFW = gamepad2.left_bumper;
+            x = gamepad2.x;
+            currentButtonStateFW = gamepad2.right_bumper;
             b = gamepad2.b;
             lwrIntake = gamepad2.right_bumper;
             shooterPwr = gamepad2.left_trigger;
@@ -108,12 +123,28 @@ public class MecanumTeleOp extends LinearOpMode {
 
             //Flywheel activation
             if (toggleStateFW) {
-                PLACEHOLDER.setPower(tempPreset);
+                launcher2.setPower(tempPreset);
+                launcher2.setPower(tempPreset);
             } else {
-                PLACEHOLDER.setPower(0.0);
+                launcher1.setPower(0.0);
+                launcher2.setPower(0.0);
             }
-            buttonPressLastLoopFW = currentButtonStateFW; */
+            buttonPressLastLoopFW = currentButtonStateFW; 
+            
+            //Feed math
+            currentButtonStateFeed = gamepad2.left_bumper;
+        
+            if (currentButtonStateFeed && !buttonPressLastLoopFeed) {
+              toggleStateFeed = !toggleStateFeed;
+            }    
 
+            //Feed activation
+            if (toggleStateFeed) {
+                feed.setPower(100);
+            } else {
+                feed.setPower(0.0);
+            }
+            buttonPressLastLoopFeed = currentButtonStateFeed;
 
 
             //Controller Stick Setup
@@ -159,11 +190,18 @@ public class MecanumTeleOp extends LinearOpMode {
             }
             
             //Flywheel Display
-            /*if (currentButtonStateFW = true) {
+            if (currentButtonStateFW = true) {
                 displayStateFW = "On";
             } else {
                 displayStateFW = "Off";
-            }*/
+            }
+           
+            //Feed Display
+            if (currentButtonStateFeed = true) {
+                displayStateFeed = "On";
+            } else {
+                displayStateFeed = "Off";
+            }
        
             //Display data
             telemetry.addData("Front Left pwr: ", v1);
@@ -171,7 +209,8 @@ public class MecanumTeleOp extends LinearOpMode {
             telemetry.addData("Back Left pwr: ", v4);
             telemetry.addData("Back Right pwr", v4);
             telemetry.addData("intake ", displayStateIntake);
-            //telemetry.addData("flywheel ", displayStateFW);
+            telemetry.addData("flywheel ", displayStateFW);
+            telemetry.addData("feed ", displayStateFeed);
             telemetry.update();
         }
     }
