@@ -28,16 +28,20 @@ public class Automous extends LinearOpMode {
     frontRightMotor.setDirection(DcMotorSimple.Direction.REVERSE);
     backLeftMotor.setDirection(DcMotorSimple.Direction.FORWARD);
     frontLeftMotor.setDirection(DcMotorSimple.Direction.REVERSE);
-
+    intake.setDirection(DcMotorSimple.Direction.FORWARD);
+    launcher1.setDirection(DcMotorSimple.Direction.FORWARD);
+    launcher2.setDirection(DcMotorSimple.Direction.REVERSE);
+    feed.setDirection(DcMotorSimple.Direction.FORWARD);
+        
     //Zero pwr behaviour, you probably want to set it to brake
     frontRightMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
     backRightMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
     frontLeftMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
     backLeftMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-    intake.setDirection(DcMotorSimple.Direction.FORWARD);
-    launcher1.setDirection(DcMotorSimple.Direction.FORWARD);
-    launcher2.setDirection(DcMotorSimple.Direction.REVERSE);
-    feed.setDirection(DcMotorSimple.Direction.FORWARD);
+    intake.setDirection(DcMotor.ZeroPowerBehavior.BRAKE);
+    launcher1.setDirection(DcMotor.ZeroPowerBehavior.BRAKE);
+    launcher2.setDirection(DcMotor.ZeroPowerBehavior.BRAKE);
+    feed.setDirection(DcMotor.ZeroPowerBehavior.BRAKE);
 
     
     //Autonomous
