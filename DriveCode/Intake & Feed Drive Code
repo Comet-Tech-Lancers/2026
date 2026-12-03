@@ -1,1 +1,202 @@
+package org.firstinspires.ftc.teamcode;
 
+//DO NOT REMOVE (hardware import)
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
+
+@TeleOp
+public class MecanumTeleOp extends LinearOpMode {
+    @Override
+    public void runOpMode() throws InterruptedException {
+
+        //Motor setup
+        DcMotor frontLeftMotor = hardwareMap.dcMotor.get("frontLeft");
+        DcMotor backLeftMotor = hardwareMap.dcMotor.get("backLeft");
+        DcMotor frontRightMotor = hardwareMap.dcMotor.get("frontRight");
+        DcMotor backRightMotor = hardwareMap.dcMotor.get("backRight");
+        DcMotor intake = hardwareMap.dcMotor.get("intake");
+        DcMotor launcher1 = hardwareMap.dcMotor.get("launcher1");
+        DcMotor launcher2 = hardwareMap.dcMotor.get("launcher2");
+        DcMotor feed = hardwareMap.dcMotor.get("feed");
+        
+        //Motor Direction !Important!
+        backRightMotor.setDirection(DcMotorSimple.Direction.FORWARD);
+        frontRightMotor.setDirection(DcMotorSimple.Direction.REVERSE);
+        backLeftMotor.setDirection(DcMotorSimple.Direction.FORWARD);
+        frontLeftMotor.setDirection(DcMotorSimple.Direction.REVERSE);
+        intake.setDirection(DcMotorSimple.Direction.FORWARD);
+        launcher1.setDirection(DcMotorSimple.Direction.FORWARD);
+        launcher2.setDirection(DcMotorSimple.Direction.REVERSE);
+        feed.setDirection(DcMotorSimple.Direction.FORWARD);
+
+        //Zero pwr behaviour, you probably want to set it to brake
+        frontRightMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        backRightMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        frontLeftMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        backLeftMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        launcher1.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);       
+        launcher2.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        feed.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);        
+
+        //var creation (we dont want em in the loop)
+        boolean buttonPressLastLoopIntake = false;
+        boolean toggleStateIntake = false;
+        boolean currentButtonStateIntake = false;
+        String displayStateIntake;
+        boolean buttonPressLastLoopFW = false;
+        boolean toggleStateFW = false;
+        boolean currentButtonStateFW = false;
+        String displayStateFW;
+        boolean buttonPressLastLoopFeed = false;
+        boolean toggleStateFeed = false;
+        boolean currentButtonStateFeed = false;
+        String displayStateFeed;
+        double fwPreset = 4;
+        boolean lwrIntake;
+        double shooterPwr;
+        boolean rightBumper;
+
+        //Loop; you probably don't want to remove it (unless you wanna start from scratch)
+        waitForStart();
+
+        if (isStopRequested()) return;
+
+        while (opModeIsActive()) {
+            
+            //intake mapping
+            if (gamepad2.y == true) {
+                intake.setDirection(DcMotorSimple.Direction.FORWARD);
+                currentButtonStateIntake = true;
+            } else if (gamepad2.a == true) {
+                intake.setDirection(DcMotorSimple.Direction.REVERSE);
+                currentButtonStateIntake = true;
+            } else {
+                currentButtonStateIntake = false;
+            }
+
+            //intake math
+            if (currentButtonStateIntake && !buttonPressLastLoopIntake) {
+              toggleStateIntake = !toggleStateIntake;
+            }    
+            
+            //intake activation
+            if (toggleStateIntake) {
+                intake.setPower(100.0);
+            } else {
+                intake.setPower(0.0);
+            }
+            buttonPressLastLoopIntake = currentButtonStateIntake;
+
+            //Flywheel mapping
+            currentButtonStateFW = gamepad2.right_bumper;
+        
+            if (currentButtonStateFW && !buttonPressLastLoopFW) {
+              toggleStateFW = !toggleStateFW;
+            }    
+
+            //Flywheel activation
+            if (toggleStateFW) {
+                launcher2.setPower(fwPreset);
+                launcher2.setPower(fwPreset);
+            } else {
+                launcher1.setPower(0.0);
+                launcher2.setPower(0.0);
+            }
+            buttonPressLastLoopFW = currentButtonStateFW; 
+            
+             //Feed mapping
+            if (gamepad2.left_trigger > 0.0) {
+                feed.setDirection(DcMotorSimple.Direction.REVERSE);
+                currentButtonStateFeed = true;
+            } else if (gamepad2.left_bumper == true) {
+                feed.setDirection(DcMotorSimple.Direction.FORWARD);
+                currentButtonStateFeed = true;
+            } else {
+                currentButtonStateFeed = false;
+            }
+        
+            if (currentButtonStateFeed && !buttonPressLastLoopFeed) {
+              toggleStateFeed = !toggleStateFeed;
+            }    
+
+            //Feed activation
+            if (toggleStateFeed) {
+                feed.setPower(100);
+            } else {
+                feed.setPower(0.0);
+            }
+            buttonPressLastLoopFeed = currentButtonStateFeed;
+
+
+            //Controller Stick Setup
+            double r = Math.hypot(-gamepad1.left_stick_y, gamepad1.left_stick_x);
+            double robotAngle = Math.atan2(gamepad1.left_stick_x, -gamepad1.left_stick_y) - Math.PI / 4;
+            double rightX = gamepad1.right_stick_x;
+            //rightX *= 2;
+            double v1 = r * Math.cos(robotAngle) + rightX;
+            double v2 = r * Math.sin(robotAngle) - rightX;
+            double v3 = r * Math.sin(robotAngle) + rightX;
+            double v4 = r * Math.cos(robotAngle) - rightX;
+            
+            double powerMultiplier = 1;
+            
+            if(rightX > 0)
+            {
+                v1 = Math.abs(v1);
+                v3 = -Math.abs(v3);
+                
+                v2 = Math.abs(v2);
+                v4 = -Math.abs(v4);
+            }
+            else if(rightX < 0)
+            {
+                v1 = -Math.abs(v1);
+                v3 = Math.abs(v3);
+                
+                v2 = -Math.abs(v2);
+                v4 = Math.abs(v4);
+            }
+
+            //Motor calculation don't delete
+            frontLeftMotor.setPower(v1 * powerMultiplier);
+            frontRightMotor.setPower(v2 * powerMultiplier);
+            backLeftMotor.setPower(v3 * powerMultiplier);
+            backRightMotor.setPower(v4 * powerMultiplier);
+        
+            //Intake Display
+            if (currentButtonStateIntake = true) {
+                displayStateIntake = "On";
+            } else {
+                displayStateIntake = "Off";
+            }
+            
+            //Flywheel Display
+            if (currentButtonStateFW = true) {
+                displayStateFW = "On";
+            } else {
+                displayStateFW = "Off";
+            }
+           
+            //Feed Display
+            if (currentButtonStateFeed = true) {
+                displayStateFeed = "On";
+            } else {
+                displayStateFeed = "Off";
+            }
+       
+            //Display data
+            telemetry.addData("Front Left pwr: ", v1);
+            telemetry.addData("Front Right pwr: ", v2);
+            telemetry.addData("Back Left pwr: ", v4);
+            telemetry.addData("Back Right pwr", v4);
+            telemetry.addData("intake ", displayStateIntake);
+            telemetry.addData("flywheel ", displayStateFW);
+            telemetry.addData("feed ", displayStateFeed);
+            telemetry.update();
+        }
+    }
+}
